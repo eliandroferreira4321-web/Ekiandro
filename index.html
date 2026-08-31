@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Educação Física - Preparatório Prova Oral</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-purple: #818cf8;
+            --success: #22c55e;
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --error: #ef4444;
+            --error-bg: rgba(239, 68, 68, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --hover-bg: #2d3d54;
+            --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-bg);
+            border-radius: 1.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 1.25rem;
+                border-radius: 1rem;
+            }
+        }
+
+        header {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .stat-value.correct { color: var(--success); }
+        .stat-value.wrong { color: var(--error); }
+        .stat-value.info { color: var(--accent-blue); }
+
+        .progress-container {
+            width: 100%;
+            height: 10px;
+            background-color: var(--border-color);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple));
+            transition: width 0.3s ease;
+            border-radius: 999px;
+        }
+
+        .question-box {
+            margin-bottom: 1.5rem;
+        }
+
+        .question-number {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-btn {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            position: relative;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background-color: var(--hover-bg);
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-prefix {
+            font-weight: 700;
+            color: var(--accent-blue);
+            min-width: 24px;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .option-btn.selected-correct {
+            background-color: var(--success-bg) !important;
+            border-color: var(--success) !important;
+            color: #ffffff !important;
+        }
+
+        .option-btn.selected-wrong {
+            background-color: var(--error-bg) !important;
+            border-color: var(--error) !important;
+            color: #ffffff !important;
+        }
+
+        .option-btn.show-correct {
+            background-color: var(--success-bg) !important;
+            border-color: var(--success) !important;
+            color: #ffffff !important;
+        }
+
+        .explanation-box {
+            display: none;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.3s ease;
+            line-height: 1.6;
+        }
+
+        .explanation-box.correct {
+            background-color: var(--success-bg);
+            border: 1px solid var(--success);
+            color: #e2e8f0;
+        }
+
+        .explanation-box.wrong {
+            background-color: var(--error-bg);
+            border: 1px solid var(--error);
+            color: #e2e8f0;
+        }
+
+        .explanation-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .explanation-box.correct .explanation-title { color: var(--success); }
+        .explanation-box.wrong .explanation-title { color: var(--error); }
+
+        .actions-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background-color: var(--hover-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: var(--border-color);
+            color: #fff;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 1rem 0;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .results-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .results-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .results-score-badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 0.5rem 1.25rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin: 1rem 0 1.5rem 0;
+        }
+
+        .results-details {
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .results-details p {
+            margin-bottom: 0.75rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .results-details p strong {
+            color: var(--text-main);
+        }
+
+        .results-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Quiz de Educação Física</h1>
+            <p class="subtitle">Preparatório para Prova Oral — 50 Questões Fisiologia & Treinamento</p>
+        </header>
+
+        <div id="quiz-area">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Progresso</span>
+                    <span class="stat-value info" id="stat-progress">1/50</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Acertos</span>
+                    <span class="stat-value correct" id="stat-correct">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Erros</span>
+                    <span class="stat-value wrong" id="stat-wrong">0</span>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+
+            <div class="question-box">
+                <div class="question-number" id="question-number">Questão 1 de 50</div>
+                <div class="question-text" id="question-text">Carregando pergunta...</div>
+            </div>
+
+            <div class="options-container" id="options-container"></div>
+
+            <div class="explanation-box" id="explanation-box">
+                <div class="explanation-title" id="explanation-title"></div>
+                <div id="explanation-text"></div>
+            </div>
+
+            <div class="actions-row">
+                <button class="btn" id="shuffle-btn" onclick="shuffleQuestions()">🔀 Embaralhar Questões</button>
+                <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" disabled>Próxima Questão ➔</button>
+            </div>
+        </div>
+
+        <div class="results-screen" id="results-screen">
+            <div class="results-icon" id="results-icon">🎉</div>
+            <h2 class="results-title">Quiz Concluído!</h2>
+            <div class="results-score-badge" id="results-percentage">Aproveitamento: 0%</div>
+
+            <div class="results-details">
+                <p><strong>Total de Questões:</strong> <span id="res-total">50</span></p>
+                <p><strong>Acertos:</strong> <span id="res-correct" style="color: var(--success); font-weight: bold;">0</span></p>
+                <p><strong>Erros:</strong> <span id="res-wrong" style="color: var(--error); font-weight: bold;">0</span></p>
+                <p id="res-feedback-msg" style="margin-top: 1rem; border-top: 1px dashed var(--border-color); padding-top: 0.75rem; font-style: italic;"></p>
+            </div>
+
+            <div class="results-buttons">
+                <button class="btn btn-primary" onclick="restartQuiz()">🔄 Estudar Novamente</button>
+                <button class="btn" onclick="shareResults()">📤 Compartilhar Resultado</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rawQuestions = [
+            {
+                id: 1,
+                question: "O que é a força muscular?",
+                correct: "É a capacidade dos músculos de gerar tensão e realizar trabalho, essencial para o movimento.",
+                wrongs: [
+                    "É a velocidade máxima de encurtamento da fibra muscular durante uma contração sem carga.",
+                    "É o tempo de sustentação de um estímulo elétrico sem haver perda de recrutamento neural."
+                ]
+            },
+            {
+                id: 2,
+                question: "O que é hipertrofia muscular?",
+                correct: "É o aumento do tamanho das fibras musculares devido ao treinamento de resistência.",
+                wrongs: [
+                    "É o aumento do número de fibras musculares através da divisão celular ativada pelo exercício.",
+                    "É a diminuição do volume sarcoplasmático provocada por estados de desidratação prolongada."
+                ]
+            },
+            {
+                id: 3,
+                question: "O que é o sarcômero?",
+                correct: "É a unidade funcional e contrátil básica do músculo, responsável pela contração muscular. Composta por filamentos de actina e miosina.",
+                wrongs: [
+                    "É a camada externa de tecido conjuntivo que envolve todo o ventre muscular mantendo sua estrutura.",
+                    "É o canal condutor elétrico que conecta os motoneurônios diretamente aos tendões associados."
+                ]
+            },
+            {
+                id: 4,
+                question: "Quais são os principais componentes da estrutura muscular?",
+                correct: "Fibras musculares, miofibrilas, actina, miosina e tecido conjuntivo.",
+                wrongs: [
+                    "Osteócitos, condrócitos, colágeno do tipo II, miocinas e cartilagem hialina.",
+                    "Plexos braquiais, nódulo sinusal, hemoglobina, queratina e plasma sanguíneo."
+                ]
+            },
+            {
+                id: 5,
+                question: "O que é a unidade motora?",
+                correct: "É a combinação de um neurônio motor e todas as fibras musculares que ele inerva.",
+                wrongs: [
+                    "É o ponto exato de ligação entre o músculo e o periósteo ósseo para transferência de torque.",
+                    "É o conjunto de miofibrilas que se contraem exclusivamente sob ação anaeróbia alática."
+                ]
+            },
+            {
+                id: 6,
+                question: "O que é a miofibrila?",
+                correct: "É uma estrutura dentro da fibra muscular que contém os filamentos de actina e miosina.",
+                wrongs: [
+                    "É a membrana celular superficial que envolve a célula muscular e recebe o potencial de ação.",
+                    "É o depósito de cálcio intracelular situado nas extremidades dos tendões musculares."
+                ]
+            },
+            {
+                id: 7,
+                question: "O que é contração isotônica e como ela se divide?",
+                correct: "É o tipo de contração muscular em que o músculo muda de tamanho (encurta ou alonga) enquanto gera tensão para mover uma carga ou resistência. E divide-se em duas formas principais: concêntrica e excêntrica.",
+                wrongs: [
+                    "É a contração em que a tensão muscular varia mas a articulação permanece totalmente imóvel. Divide-se em isométrica e isocinética.",
+                    "É a contração gerada sem consumo de ATP pela fibra muscular. Divide-se em reflexa e voluntária."
+                ]
+            },
+            {
+                id: 8,
+                question: "O que é contração isométrica?",
+                correct: "É um tipo de contração muscular onde o músculo gera força e tensão, mas o seu comprimento não muda e não ocorre movimento nas articulações.",
+                wrongs: [
+                    "É um tipo de contração onde o músculo se alonga obrigatoriamente enquanto sua tensão diminui a zero.",
+                    "É a contração caracterizada por alta velocidade de variação angular com alteração visível do sarcômero."
+                ]
+            },
+            {
+                id: 9,
+                question: "Como ocorre a contração muscular?",
+                correct: "A contração muscular ocorre através do deslizamento das fibras de actina e miosina dentro das células musculares.",
+                wrongs: [
+                    "A contração ocorre por expansão hidráulica do sarcoplasma provocada pela entrada massiva de sódio e água.",
+                    "A contração ocorre através da fusão dos filamentos de titina e colágeno quando estimulados quimicamente."
+                ]
+            },
+            {
+                id: 10,
+                question: "Quais são os tipos de fibras musculares?",
+                correct: "Fibras tipo I (lentas) e tipo II (rápidas), cada uma com características diferentes.",
+                wrongs: [
+                    "Fibras tipo A (elásticas) e tipo B (rígidas), subdivididas conforme a quantidade de colágeno.",
+                    "Fibras lisas cardíacas e fibras estriadas involuntárias, focadas em controle autonômico."
+                ]
+            },
+            {
+                id: 11,
+                question: "Qual tipo de fibra muscular possui o maior potencial de hipertrofia e por quê?",
+                correct: "Fibras do Tipo II (Rápidas), subdivididas em IIa e IIx, pois possuem maior velocidade de contração, capacidade glicolítica e respondem com maior síntese proteica ao estímulo de alta intensidade e sobrecarga mecânica.",
+                wrongs: [
+                    "Fibras do Tipo I (Lentas), pois apresentam alta densidade mitocondrial e elevada capacidade de oxidação de gorduras.",
+                    "Fibras Vermelhas, pois dependem unicamente da via aeróbia e acumulam maior quantidade de mioglobina."
+                ]
+            },
+            {
+                id: 12,
+                question: "Qual é o papel do cálcio na contração muscular?",
+                correct: "O cálcio é essencial para a contração muscular, pois permite a interação entre actina e miosina.",
+                wrongs: [
+                    "O cálcio atua neutralizando o ácido lático para evitar a fadiga no sarcoplasma.",
+                    "O cálcio substitui o ATP como fonte primária de energia mecânica na cabeça da miosina."
+                ]
+            },
+            {
+                id: 13,
+                question: "Como os músculos se adaptam ao treinamento?",
+                correct: "Os músculos se adaptam ao treinamento aumentando a massa muscular e a força através de processos de hipertrofia.",
+                wrongs: [
+                    "Os músculos se adaptam substituindo as fibras do tipo II por fibras de contração lenta de maior diâmetro.",
+                    "Os músculos se adaptam e
